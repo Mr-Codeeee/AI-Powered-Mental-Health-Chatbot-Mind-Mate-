@@ -2,6 +2,10 @@
 const ADMIN_PASSWORD = 'admin123'; // Change this to your desired password
 const isAuthenticated = () => localStorage.getItem('isAuthenticated') === 'true';
 
+// Default profile image URL - Change this to your hosted image URL
+// You can upload your image to a service like Imgur, GitHub, or your own hosting
+const DEFAULT_PROFILE_IMAGE = 'https://via.placeholder.com/300x300/1a1a1a/ffffff?text=Your+Photo';
+
 // Navigation toggle for mobile
 const navToggle = document.querySelector('.nav-toggle');
 const navMenu = document.querySelector('.nav-menu');
@@ -95,20 +99,91 @@ function updateAuthUI() {
         logoutNavItem.style.display = 'block';
         document.getElementById('addProjectBtn').style.display = 'block';
         document.getElementById('imageUploadLabel').style.display = 'flex';
+        document.getElementById('imageSettingsBtn').style.display = 'block';
     } else {
         loginNavItem.style.display = 'block';
         logoutNavItem.style.display = 'none';
         document.getElementById('addProjectBtn').style.display = 'none';
         document.getElementById('imageUploadLabel').style.display = 'none';
+        document.getElementById('imageSettingsBtn').style.display = 'none';
     }
     
     renderProjects();
 }
 
-// Profile Image Upload
+// Profile Image Management
 const imageUpload = document.getElementById('imageUpload');
 const profileImage = document.getElementById('profileImage');
+const imageSettingsBtn = document.getElementById('imageSettingsBtn');
+const profileImageModal = document.getElementById('profileImageModal');
+const profileImageForm = document.getElementById('profileImageForm');
+const profileImageModalClose = document.getElementById('profileImageModalClose');
+const cancelProfileImageBtn = document.getElementById('cancelProfileImageBtn');
 
+// Open profile image settings modal
+imageSettingsBtn.addEventListener('click', () => {
+    if (!isAuthenticated()) return;
+    profileImageModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    // Pre-fill current image URL if it's a URL (not base64)
+    const currentImage = localStorage.getItem('profileImage');
+    if (currentImage && !currentImage.startsWith('data:')) {
+        document.getElementById('profileImageUrl').value = currentImage;
+    }
+});
+
+// Close profile image modal
+profileImageModalClose.addEventListener('click', () => {
+    profileImageModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+    profileImageForm.reset();
+});
+
+cancelProfileImageBtn.addEventListener('click', () => {
+    profileImageModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+    profileImageForm.reset();
+});
+
+window.addEventListener('click', (e) => {
+    if (e.target === profileImageModal) {
+        profileImageModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        profileImageForm.reset();
+    }
+});
+
+// Handle profile image form submission
+profileImageForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const imageUrl = document.getElementById('profileImageUrl').value.trim();
+    const imageFile = document.getElementById('profileImageFile').files[0];
+    
+    if (imageUrl) {
+        // Set image from URL
+        profileImage.src = imageUrl;
+        localStorage.setItem('profileImage', imageUrl);
+        profileImageModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        profileImageForm.reset();
+    } else if (imageFile) {
+        // Upload image file
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            profileImage.src = event.target.result;
+            localStorage.setItem('profileImage', event.target.result);
+            profileImageModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            profileImageForm.reset();
+        };
+        reader.readAsDataURL(imageFile);
+    } else {
+        alert('Please provide either an image URL or upload an image file.');
+    }
+});
+
+// Legacy upload handler (keeping for backward compatibility)
 imageUpload.addEventListener('change', (e) => {
     if (!isAuthenticated()) return;
     
@@ -124,9 +199,22 @@ imageUpload.addEventListener('change', (e) => {
 });
 
 // Load saved profile image
-if (localStorage.getItem('profileImage')) {
-    profileImage.src = localStorage.getItem('profileImage');
+function loadProfileImage() {
+    const savedImage = localStorage.getItem('profileImage');
+    if (savedImage) {
+        profileImage.src = savedImage;
+        // Handle image load error
+        profileImage.onerror = () => {
+            profileImage.src = DEFAULT_PROFILE_IMAGE;
+        };
+    } else {
+        // Use default image if no saved image
+        profileImage.src = DEFAULT_PROFILE_IMAGE;
+    }
 }
+
+// Initialize profile image on page load
+loadProfileImage();
 
 // Project Management
 let projects = JSON.parse(localStorage.getItem('projects')) || [];

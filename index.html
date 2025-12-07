@@ -36,11 +36,14 @@
             <div class="hero-content">
                 <div class="profile-section">
                     <div class="profile-image-container">
-                        <img id="profileImage" src="https://via.placeholder.com/300x300/1a1a1a/ffffff?text=Your+Photo" alt="Profile Picture" class="profile-image">
+                        <img id="profileImage" src="" alt="Profile Picture" class="profile-image">
                         <label for="imageUpload" class="image-upload-label" id="imageUploadLabel" style="display: none;">
                             <input type="file" id="imageUpload" accept="image/*" style="display: none;">
                             <span class="upload-icon">📷</span>
                         </label>
+                        <button class="image-settings-btn" id="imageSettingsBtn" style="display: none;" title="Change profile picture">
+                            ⚙️
+                        </button>
                     </div>
                 </div>
                 <div class="hero-text">
@@ -150,6 +153,32 @@
                 <div id="loginError" class="error-message" style="display: none; color: #ff4444; margin-bottom: 1rem; text-align: center;"></div>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Image Settings Modal -->
+    <div id="profileImageModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" id="profileImageModalClose">&times;</span>
+            <h2>Update Profile Picture</h2>
+            <form id="profileImageForm">
+                <div class="form-group">
+                    <label for="profileImageUrl">Image URL (recommended for live sites)</label>
+                    <input type="url" id="profileImageUrl" placeholder="https://example.com/your-image.jpg">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem; display: block;">
+                        Upload your image to Imgur, GitHub, or your hosting service, then paste the URL here
+                    </small>
+                </div>
+                <div style="text-align: center; margin: 1.5rem 0; color: var(--text-secondary);">OR</div>
+                <div class="form-group">
+                    <label for="profileImageFile">Upload Image File</label>
+                    <input type="file" id="profileImageFile" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" id="cancelProfileImageBtn">Cancel</button>
                 </div>
             </form>
         </div>
